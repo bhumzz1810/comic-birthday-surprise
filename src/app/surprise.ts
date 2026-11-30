@@ -97,4 +97,4 @@ export const SURPRISE: Surprise = {
  * The link the QR scan card opens. Leave empty to use the address the site is opened from.
  * Set it to your GitHub Pages address once it's live, e.g. 'https://YOUR-NAME.github.io/khushu-birthday-mission/'.
  */
-export const PUBLIC_URL = '';
+export const PUBLIC_URL = 'https://bhumzz1810.github.io/comic-birthday-surprise/';
