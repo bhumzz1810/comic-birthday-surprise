@@ -33,6 +33,7 @@ export class PlayPage {
   startMusic() {
     const el = this.audio()?.nativeElement;
     if (!el) return;
+    el.volume = 0.5;   // 0 = silent, 1 = full volume
     el.play().then(
       () => this.playing.set(true),
       () => this.playing.set(false),

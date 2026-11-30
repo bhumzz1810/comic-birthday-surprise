@@ -90,7 +90,7 @@ export const SURPRISE: Surprise = {
   ],
 
   /** Optional background music, e.g. 'media/song.mp3'. */
-  music: null,
+  music: "media/song.mp3",
 };
 
 /**
