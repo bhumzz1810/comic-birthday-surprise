@@ -1,0 +1,350 @@
+<!-- ============ 1. Rooftop phone alert ============ -->
+@if (stage() === 'alert') {
+  <section class="night scene" (click)="answer()">
+    <div class="moon" aria-hidden="true"></div>
+    <div class="searchlight" aria-hidden="true"></div>
+    <div class="city" aria-hidden="true">
+      @for (b of skyline; track $index) {
+        <div class="tower" [class.antenna]="b.antenna" [style.width.%]="b.w" [style.height.%]="b.h"></div>
+      }
+    </div>
+
+    <div class="bubble">
+      <strong>Incoming alert for {{ name() }}!</strong>
+      <small>Tap the phone to answer…</small>
+    </div>
+    <span class="bang" aria-hidden="true">!!</span>
+
+    <button class="phone" [class.open]="phoneOpen()" aria-label="Answer the phone">
+      <div class="lid">
+        <div class="screen">
+          @if (phoneOpen()) {
+            <span class="big">Mission: Birthday</span>
+            <span>from {{ surprise().from || 'HQ' }}</span>
+          } @else {
+            <span class="ring">⚡</span>
+            <span>1 new alert</span>
+          }
+        </div>
+      </div>
+      <div class="base">
+        <div class="dpad"></div>
+        <div class="keys">
+          @for (k of [1, 2, 3, 4, 5, 6, 7, 8, 9]; track k) {
+            <i></i>
+          }
+        </div>
+      </div>
+    </button>
+  </section>
+}
+
+<!-- ============ 2. Red/blue rain countdown → emblem ============ -->
+@if (stage() === 'rain') {
+  <canvas #rain class="rain"></canvas>
+}
+
+<!-- ============ 3. Comic cover ============ -->
+@if (stage() === 'cover') {
+  <section class="cover scene">
+    <div class="rays" aria-hidden="true"></div>
+    <header class="masthead">
+      <span class="issue">Issue #1<br />Birthday special</span>
+      <h1><span class="nowrap">{{ codename() }}</span></h1>
+    </header>
+    @if (coverPhoto(); as photo) {
+      <figure class="cover-photo">
+        <img [src]="photo" [alt]="name()" />
+        <span class="tint" aria-hidden="true"></span>
+        <app-emblem class="cover-badge" [name]="name()" />
+        <span class="burst-tag" aria-hidden="true">Hero<br />alert!</span>
+      </figure>
+    } @else {
+      <app-emblem class="cover-emblem" [name]="name()" />
+    }
+    <div class="cover-banner">
+      <h2>Happy birthday, {{ name() }}!</h2>
+      @if (surprise().messages[0]) {
+        <p>{{ surprise().messages[0] }}</p>
+      }
+    </div>
+    <button class="cta" (click)="toHq()">Open the comic ▶</button>
+  </section>
+}
+
+<!-- ============ 4. Hero HQ ============ -->
+@if (stage() === 'hq') {
+  <section class="hq scene">
+    <header class="hq-head">
+      <app-emblem class="mini" [name]="name()" />
+      <div>
+        <p class="kicker">Hero HQ</p>
+        <h2>Welcome back, <span class="nowrap">{{ codename() }}</span></h2>
+        <p class="who">a.k.a. {{ name() }}, the birthday hero</p>
+      </div>
+    </header>
+
+    <div class="progress" role="progressbar" [attr.aria-valuenow]="done().size" aria-valuemin="0" [attr.aria-valuemax]="missions().length">
+      <span>Missions {{ done().size }}/{{ missions().length }}</span>
+      <i [style.width.%]="(done().size / missions().length) * 100"></i>
+    </div>
+
+    <div class="missions">
+      @for (m of missions(); track m.id; let i = $index) {
+        <button class="mission" [class.done]="done().has(m.id)" (click)="open(m.id)" [style.animation-delay.ms]="i * 90">
+          <span class="num">0{{ i + 1 }}</span>
+          <span class="icon">{{ m.icon }}</span>
+          <b>{{ m.title }}</b>
+          <small>{{ m.brief }}</small>
+          @if (done().has(m.id)) {
+            <span class="stamp">Done ✓</span>
+          }
+        </button>
+      }
+    </div>
+
+    <button class="final" [class.ready]="allDone()" [disabled]="!allDone()" (click)="finale()">
+      @if (allDone()) {
+        ⚡ Final mission unlocked ⚡
+      } @else {
+        🔒 Final mission: complete all {{ missions().length }}
+      }
+    </button>
+  </section>
+}
+
+<!-- ============ 5a. Mission playlist ============ -->
+@if (stage() === 'playlist') {
+  <section class="panel halftone-red">
+    <button class="back" (click)="toHq()">◀ HQ</button>
+    <h2 class="title">Mission playlist</h2>
+    <p class="lede">Every hero needs a soundtrack. Here's yours.</p>
+    <div class="songs">
+      @for (s of surprise().songs; track $index) {
+        <a class="song" [attr.href]="s.url || null" target="_blank" rel="noopener" [style.animation-delay.ms]="$index * 80">
+          <span class="track">{{ $index + 1 }}</span>
+          <span class="meta">
+            <b>{{ s.title }}</b>
+            @if (s.artist) {
+              <small>{{ s.artist }}</small>
+            }
+          </span>
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          @if (s.url) {
+            <span class="play" aria-hidden="true">▶</span>
+          }
+        </a>
+      } @empty {
+        <p class="empty">No tracks yet 🎵</p>
+      }
+    </div>
+  </section>
+}
+
+<!-- ============ 5b. Case file (comic page of photos) ============ -->
+@if (stage() === 'casefile') {
+  <section class="panel halftone-navy">
+    <button class="back" (click)="toHq()">◀ HQ</button>
+    <h2 class="title">Case file: {{ name() }}</h2>
+    @if (origins().length) {
+      <div class="origins">
+        <p class="chapter">Chapter 0 · Where it all began</p>
+        <div class="origin-row">
+          @for (o of origins(); track $index; let i = $index) {
+            <button class="origin" [style.--rot.deg]="i % 2 ? 3 : -3" [style.animation-delay.ms]="200 + i * 250" (click)="zoom.set(o.src)">
+              <img [src]="o.src" [alt]="o.caption || 'Where it all began'" />
+              @if (o.caption) {
+                <span class="origin-cap">{{ o.caption }}</span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+    }
+    <div class="page">
+      @for (it of comicPage(); track $index) {
+        @switch (it.kind) {
+          @case ('photo') {
+            <button class="cell" [class]="'cell ' + it.span" [style.animation-delay.ms]="$index * 60" (click)="zoom.set(it.value)">
+              <img [src]="it.value" [alt]="it.caption || 'Photo'" loading="lazy" />
+              @if (it.caption) {
+                <span class="cap">{{ it.caption }}</span>
+              }
+            </button>
+          }
+          @case ('caption') {
+            <p class="caption" [style.animation-delay.ms]="$index * 60">{{ it.value }}</p>
+          }
+          @default {
+            <span class="sfx" [style.animation-delay.ms]="$index * 60">{{ it.value }}</span>
+          }
+        }
+      } @empty {
+        <p class="empty">No photos in this file yet 📷</p>
+      }
+    </div>
+  </section>
+}
+
+<!-- ============ 5b2. Classified footage (videos) ============ -->
+@if (stage() === 'footage') {
+  <section class="panel archive">
+    <button class="back" (click)="toHq()">◀ HQ</button>
+    <h2 class="title">Classified footage</h2>
+    @if (videos()[tape()]; as v) {
+      <div class="monitor">
+        <div class="screen">
+          @defer (on viewport) {
+            <video
+              [src]="v.src"
+              [poster]="v.poster || ''"
+              controls
+              playsinline
+              preload="metadata"
+              (play)="duck.emit(true)"
+              (pause)="duck.emit(false)"
+              (ended)="duck.emit(false)"
+            ></video>
+          } @placeholder {
+            <div class="loading"></div>
+          }
+          <span class="rec" aria-hidden="true">● REC</span>
+          <span class="scan" aria-hidden="true"></span>
+        </div>
+        <div class="label">{{ v.caption || 'Tape ' + (tape() + 1) }}</div>
+      </div>
+    }
+    @if (videos().length > 1) {
+      <div class="tapes">
+        @for (v of videos(); track $index; let i = $index) {
+          <button class="tape" [class.on]="i === tape()" (click)="playTape(i)">
+            <span class="reel" aria-hidden="true"></span>
+            {{ v.caption || 'Tape ' + (i + 1) }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+}
+
+<!-- ============ 5c. Classified letter ============ -->
+@if (stage() === 'letter') {
+  <section class="panel desk">
+    <button class="back" (click)="toHq()">◀ HQ</button>
+    <div class="folder" [class.open]="folderOpen()" (click)="openFolder()">
+      <div class="paper" (click)="folderOpen() && typer.finish()">
+        <p class="to">To: Agent {{ name() }} · Clearance: Birthday</p>
+        <p class="body">{{ typer.text() }}<span class="caret"></span></p>
+        @if (folderOpen() && !typer.done()) {
+          <small class="skip">Tap to read it all</small>
+        }
+        @if (typer.done()) {
+          @if (signature()) {
+            <p class="sign">— {{ signature() }}</p>
+          }
+          <span class="approved">Approved</span>
+        }
+      </div>
+      <div class="flap">
+        <span class="tab">File #{{ surprise().id }}</span>
+        <span class="classified">Classified</span>
+        <p>Top secret<br />For {{ name() }}'s eyes only</p>
+        @if (!folderOpen()) {
+          <small>Tap to open</small>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- ============ 5d. Rooftop cake ============ -->
+@if (stage() === 'cake') {
+  <section class="panel rooftop">
+    <button class="back" (click)="toHq()">◀ HQ</button>
+    <div class="moon small" aria-hidden="true"></div>
+    <div class="city low" aria-hidden="true">
+      @for (b of skyline; track $index) {
+        <div class="tower" [style.width.%]="b.w" [style.height.%]="b.h"></div>
+      }
+    </div>
+    <h2 class="title">Make a wish, {{ name() }}</h2>
+    <button class="cake" [class.out]="candlesOut()" (click)="blowCandles()" aria-label="Blow out the candles">
+      <svg viewBox="0 0 240 230" aria-hidden="true">
+        <rect x="18" y="196" width="204" height="20" rx="4" fill="#2a2f45" stroke="#0a0a12" stroke-width="4" />
+        <rect x="30" y="130" width="180" height="68" rx="10" fill="#e2232e" stroke="#0a0a12" stroke-width="5" />
+        <path d="M30 146 q0-16 16-16 h148 q16 0 16 16 v4 q-9 12-18 0 t-18 0 -18 0 -18 0 -18 0 -18 0 -18 0 -18 0 -18 0 -18 0z" fill="#fff4dc" stroke="#0a0a12" stroke-width="4" />
+        <rect x="64" y="80" width="112" height="54" rx="10" fill="#2f5bff" stroke="#0a0a12" stroke-width="5" />
+        <path d="M64 94 q0-14 14-14 h84 q14 0 14 14 v6 q-7 10-14 0 t-14 0 -14 0 -14 0 -14 0 -14 0 -14 0 -14 0z" fill="#ffd23f" stroke="#0a0a12" stroke-width="4" />
+        <polygon points="128,140 106,170 118,170 110,192 136,160 124,160" fill="#ffd23f" stroke="#0a0a12" stroke-width="3" />
+        @for (c of [90, 120, 150]; track c; let i = $index) {
+          <g>
+            <rect [attr.x]="c - 4" y="46" width="8" height="34" rx="2" fill="#fff4dc" stroke="#0a0a12" stroke-width="3" />
+            <g class="flame" [style.animation-delay.ms]="i * 120">
+              <ellipse [attr.cx]="c" cy="34" rx="10" ry="14" fill="#ffd23f55" />
+              <path [attr.d]="'M' + c + ' 22 q8 11 0 20 q-8 -9 0 -20z'" fill="#ff9f1c" stroke="#0a0a12" stroke-width="2" />
+            </g>
+            <g class="smoke"><circle [attr.cx]="c" cy="34" r="5" fill="#cfd3e6" /><circle [attr.cx]="c + 4" cy="24" r="4" fill="#cfd3e6" /></g>
+          </g>
+        }
+      </svg>
+    </button>
+    @if (candlesOut()) {
+      <span class="sfx whoosh" aria-hidden="true">WHOOSH!</span>
+      <div class="confetti" aria-hidden="true">
+        @for (c of confetti; track $index) {
+          <i [style.--x.px]="c.x" [style.--y.px]="c.y" [style.--r.deg]="c.r" [style.background]="c.c" [style.animation-delay.ms]="c.d"></i>
+        }
+      </div>
+      <p class="granted">Wish granted ✓</p>
+      <button class="cta" (click)="toHq()">Back to HQ ▶</button>
+    } @else {
+      <p class="hint">Tap the candles</p>
+    }
+  </section>
+}
+
+<!-- ============ 6. Finale: photos form the emblem ============ -->
+@if (stage() === 'finale') {
+  <section class="finale scene">
+    <div class="rays dark" aria-hidden="true"></div>
+    <div class="shape">
+      <div class="spin">
+        @for (t of finaleTiles(); track $index) {
+          <button
+            class="tile"
+            [class.core]="t.origin"
+            [style.--x]="t.x"
+            [style.--y]="t.y"
+            [style.--z.px]="t.z"
+            [style.--rot.deg]="t.rot"
+            [style.--s]="t.s"
+            [style.animation-delay.ms]="t.delay"
+            (click)="zoom.set(t.src)"
+          >
+            <img [src]="t.src" alt="" loading="lazy" />
+          </button>
+        }
+      </div>
+    </div>
+    <div class="ending">
+      <h2>Happy birthday, hero!</h2>
+      <p class="hero-name">{{ name() }} · <span class="nowrap">{{ codename() }}</span></p>
+      @if (surprise().from) {
+        <p class="from">Your biggest fan, {{ surprise().from }}</p>
+      }
+      <button class="cta ghost" (click)="replay()">↺ Replay</button>
+    </div>
+    <div class="confetti top" aria-hidden="true">
+      @for (c of confetti; track $index) {
+        <i [style.--x.px]="c.x" [style.--y.px]="c.y" [style.--r.deg]="c.r" [style.background]="c.c" [style.animation-delay.ms]="c.d + 1600"></i>
+      }
+    </div>
+  </section>
+}
+
+<!-- Boltu, the sidekick mascot, pops in on every page -->
+<app-mascot [lines]="mascotLines()" [enabled]="stage() !== 'rain'" />
+
+@if (zoom(); as z) {
+  <app-lightbox [src]="z" variant="comic" (close)="zoom.set(null)" />
+}
